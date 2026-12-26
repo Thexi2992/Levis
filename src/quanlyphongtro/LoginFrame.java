@@ -2,8 +2,12 @@ package quanlyphongtro;
 
 import javax.swing.*;
 import java.awt.*;
+import java.sql.SQLException;
 
-public class LoginFrame extends JFrame {
+public final class LoginFrame extends JFrame {
+    private static final long serialVersionUID = 1L;
+
+    private final transient QuanLyDAO dao = new QuanLyDAO();
     private final JTextField txtUser = new JTextField("admin");
     private final JPasswordField txtPass = new JPasswordField("123");
 
@@ -38,16 +42,25 @@ public class LoginFrame extends JFrame {
 
     private void login() {
         String u = txtUser.getText().trim();
-        String p = new String(txtPass.getPassword());
+        String p = new String(txtPass.getPassword()).trim();
+        if (u.isEmpty() || p.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Vui lòng nhập đầy đủ tài khoản và mật khẩu!",
+                    "Thiếu thông tin", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
 
-        if (u.equals("admin") && p.equals("123")) {
-            new MainFrame(u, "CHU_TRO").setVisible(true);
-            dispose();
-        } else if (u.equals("nv") && p.equals("123")) {
-            new MainFrame(u, "NHAN_VIEN").setVisible(true);
-            dispose();
-        } else {
-            JOptionPane.showMessageDialog(this, "Sai tài khoản hoặc mật khẩu!", "Lỗi", JOptionPane.ERROR_MESSAGE);
+        try {
+            String role = dao.dangNhap(u, p);
+            if (role != null) {
+                new MainFrame(u, role).setVisible(true);
+                dispose();
+            } else {
+                JOptionPane.showMessageDialog(this, "Sai tài khoản hoặc mật khẩu!",
+                        "Lỗi", JOptionPane.ERROR_MESSAGE);
+            }
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Lỗi kết nối Neon DB: " + ex.getMessage(),
+                    "Lỗi hệ thống", JOptionPane.ERROR_MESSAGE);
         }
     }
 
